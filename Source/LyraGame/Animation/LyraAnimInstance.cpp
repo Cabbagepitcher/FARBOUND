@@ -28,6 +28,12 @@ static TAutoConsoleVariable<int32> CVarLyraAnimProbe(
 	TEXT("1 = 每 60 帧输出一次原生动画状态（[AnimProbe3]）。"),
 	ECVF_Default);
 
+static TAutoConsoleVariable<int32> CVarLyraAnimNativeAnimState(
+	TEXT("LyraAnim.NativeAnimState"),
+	0,
+	TEXT("1 = 接管模式：把 C++ 原生状态写回 AnimBP 同名变量（需先 bypass 对应的 BP 更新函数）。"),
+	ECVF_Default);
+
 ULyraAnimInstance::ULyraAnimInstance(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
@@ -96,6 +102,11 @@ void ULyraAnimInstance::NativeThreadSafeUpdateAnimation(float DeltaSeconds)
 	if (CVarLyraAnimCompareAnimState.GetValueOnAnyThread() != 0)
 	{
 		CompareWithBlueprint();
+	}
+
+	if (CVarLyraAnimNativeAnimState.GetValueOnAnyThread() != 0)
+	{
+		MirrorNativeStateToBlueprint();
 	}
 
 	if (CVarLyraAnimProbe.GetValueOnAnyThread() != 0 && (++ProbeFrameCounter % 60) == 0)
@@ -308,4 +319,41 @@ void ULyraAnimInstance::CompareWithBlueprint()
 		UE_LOG(LogTemp, Log, TEXT("[CompareAnim] frame=%d 本帧差异=%d 累计差异=%d"),
 			CompareFrameCounter, DiffCount, CompareDiffCount);
 	}
+}
+
+bool ULyraAnimInstance::WriteBlueprintVector(const FName& PropertyName, const FVector& Value)
+{
+	if (FStructProperty* StructProp = FindFProperty<FStructProperty>(GetClass(), PropertyName))
+	{
+		if (StructProp->Struct == TBaseStructure<FVector>::Get())
+		{
+			*StructProp->ContainerPtrToValuePtr<FVector>(this) = Value;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool ULyraAnimInstance::WriteBlueprintFloat(const FName& PropertyName, float Value)
+{
+	if (FFloatProperty* FloatProp = FindFProperty<FFloatProperty>(GetClass(), PropertyName))
+	{
+		FloatProp->SetPropertyValue_InContainer(this, Value);
+		return true;
+	}
+	if (FDoubleProperty* DoubleProp = FindFProperty<FDoubleProperty>(GetClass(), PropertyName))
+	{
+		DoubleProp->SetPropertyValue_InContainer(this, static_cast<double>(Value));
+		return true;
+	}
+	return false;
+}
+
+void ULyraAnimInstance::MirrorNativeStateToBlueprint()
+{
+	// 目前接管的是 UpdateLocationData / UpdateAimingData 两个 BP 函数写出的变量。
+	WriteBlueprintVector(TEXT("WorldLocation"), NativeState.WorldLocation);
+	WriteBlueprintFloat(TEXT("DisplacementSinceLastUpdate"), NativeState.DisplacementSinceLastUpdate);
+	WriteBlueprintFloat(TEXT("DisplacementSpeed"), NativeState.DisplacementSpeed);
+	WriteBlueprintFloat(TEXT("AimPitch"), NativeState.AimPitch);
 }

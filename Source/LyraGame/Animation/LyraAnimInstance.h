@@ -73,10 +73,16 @@ protected:
 	/** 与 AnimBP 同名变量逐帧对拍，差异写到 [CompareAnim] */
 	void CompareWithBlueprint();
 
+	/** 接管模式：把原生状态写回 AnimBP 的同名变量 */
+	void MirrorNativeStateToBlueprint();
+
 	bool ReadBlueprintVector(const FName& PropertyName, FVector& OutValue) const;
 	bool ReadBlueprintRotator(const FName& PropertyName, FRotator& OutValue) const;
 	bool ReadBlueprintBool(const FName& PropertyName, bool& OutValue) const;
 	bool ReadBlueprintFloat(const FName& PropertyName, float& OutValue) const;
+
+	bool WriteBlueprintVector(const FName& PropertyName, const FVector& Value);
+	bool WriteBlueprintFloat(const FName& PropertyName, float Value);
 
 protected:
 

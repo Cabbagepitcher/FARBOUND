@@ -12,5 +12,6 @@ public class FARBOUNDEditorTarget : TargetRules
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
 		ExtraModuleNames.Add("FARBOUND");
 		ExtraModuleNames.Add("LyraGame");
+		ExtraModuleNames.Add("FarboundEditor");
 	}
 }
