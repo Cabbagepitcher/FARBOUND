@@ -11,5 +11,6 @@ public class FARBOUNDEditorTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V7;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_8;
 		ExtraModuleNames.Add("FARBOUND");
+		ExtraModuleNames.Add("LyraGame");
 	}
 }
