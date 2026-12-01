@@ -9,6 +9,7 @@
 
 class UCameraComponent;
 class USpringArmComponent;
+class UWeaponAnimComponent;
 
 UCLASS()
 class FARBOUND_API AFarboundCharacter : public ACharacter
@@ -28,6 +29,11 @@ protected:
 	void MoveForward(float Value);
 	void MoveRight(float Value);
 
+	void OnWeapon1();
+	void OnWeapon2();
+	void OnWeapon3();
+	void OnWeapon4();
+
 	// 阶段 B 对拍用：把 AnimBP 自己声明的变量按帧导出来。
 	void DumpAnimProperties(const TCHAR* Tag);
 
@@ -37,9 +43,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<UCameraComponent> FollowCamera;
 
-	// 默认动画层（Lyra 的姿态来自 Linked Anim Layer，不链层就是 T-Pose）。
-	UPROPERTY(EditDefaultsOnly, Category = "Animation")
-	TSubclassOf<UAnimInstance> DefaultAnimLayerClass;
+	// 武器动画层：负责切换 Unarmed/Rifle/Pistol/Shotgun 层与装备蒙太奇。
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	TObjectPtr<UWeaponAnimComponent> WeaponAnimComponent;
 
 private:
 

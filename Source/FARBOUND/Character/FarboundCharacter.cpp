@@ -9,6 +9,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
+#include "Weapon/WeaponAnimComponent.h"
 
 AFarboundCharacter::AFarboundCharacter(const FObjectInitializer& ObjectInitializer)
 	// 用 Lyra 的移动组件替换默认组件，AnimBP 里的 Cast 才能成功。
@@ -44,11 +45,7 @@ AFarboundCharacter::AFarboundCharacter(const FObjectInitializer& ObjectInitializ
 		GetMesh()->SetAnimInstanceClass(AnimClassFinder.Class);
 	}
 
-	static ConstructorHelpers::FClassFinder<UAnimInstance> LayerClassFinder(TEXT("/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/ABP_UnarmedAnimLayers"));
-	if (LayerClassFinder.Succeeded())
-	{
-		DefaultAnimLayerClass = LayerClassFinder.Class;
-	}
+	WeaponAnimComponent = CreateDefaultSubobject<UWeaponAnimComponent>(TEXT("WeaponAnimComponent"));
 
 	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
 	GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
@@ -63,12 +60,9 @@ void AFarboundCharacter::BeginPlay()
 		*GetNameSafe(AnimInstance ? AnimInstance->GetClass() : nullptr),
 		*GetNameSafe(GetCharacterMovement()));
 
-	if (AnimInstance && DefaultAnimLayerClass)
+	if (AnimInstance)
 	{
-		AnimInstance->LinkAnimClassLayers(DefaultAnimLayerClass);
-		UAnimInstance* Linked = AnimInstance->GetLinkedAnimLayerInstanceByClass(DefaultAnimLayerClass);
-		UE_LOG(LogTemp, Log, TEXT("[Farbound] LinkAnimClassLayers %s -> %s"),
-			*GetNameSafe(DefaultAnimLayerClass), *GetNameSafe(Linked));
+		UE_LOG(LogTemp, Log, TEXT("[Farbound] 动画层由 WeaponAnimComponent 负责链接"));
 	}
 
 	if (const ULyraCharacterMovementComponent* LyraMove = Cast<ULyraCharacterMovementComponent>(GetCharacterMovement()))
@@ -89,6 +83,32 @@ void AFarboundCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AFarboundCharacter::MoveRight);
 	PlayerInputComponent->BindAxis(TEXT("Turn"), this, &AFarboundCharacter::AddControllerYawInput);
 	PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AFarboundCharacter::AddControllerPitchInput);
+
+	// 1/2/3/4 切换武器层
+	PlayerInputComponent->BindKey(EKeys::One, IE_Pressed, this, &AFarboundCharacter::OnWeapon1);
+	PlayerInputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AFarboundCharacter::OnWeapon2);
+	PlayerInputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AFarboundCharacter::OnWeapon3);
+	PlayerInputComponent->BindKey(EKeys::Four, IE_Pressed, this, &AFarboundCharacter::OnWeapon4);
+}
+
+void AFarboundCharacter::OnWeapon1()
+{
+	WeaponAnimComponent->EquipWeapon(EWeaponAnimType::Rifle);
+}
+
+void AFarboundCharacter::OnWeapon2()
+{
+	WeaponAnimComponent->EquipWeapon(EWeaponAnimType::Pistol);
+}
+
+void AFarboundCharacter::OnWeapon3()
+{
+	WeaponAnimComponent->EquipWeapon(EWeaponAnimType::Shotgun);
+}
+
+void AFarboundCharacter::OnWeapon4()
+{
+	WeaponAnimComponent->EquipWeapon(EWeaponAnimType::Unarmed);
 }
 
 void AFarboundCharacter::MoveForward(float Value)
