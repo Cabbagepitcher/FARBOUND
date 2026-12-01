@@ -28,6 +28,9 @@ protected:
 	void MoveForward(float Value);
 	void MoveRight(float Value);
 
+	// 阶段 B 对拍用：把 AnimBP 自己声明的变量按帧导出来。
+	void DumpAnimProperties(const TCHAR* Tag);
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
 
@@ -42,4 +45,6 @@ private:
 
 	// 诊断日志计数，用于确认 AnimBP 与移动状态在运行时真的在更新。
 	int32 LogFrameCounter = 0;
+	bool bDumpedIdle = false;
+	bool bDumpedMoving = false;
 };

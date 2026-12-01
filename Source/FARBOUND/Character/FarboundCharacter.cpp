@@ -8,6 +8,7 @@
 #include "Components/InputComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "UObject/ConstructorHelpers.h"
+#include "UObject/UnrealType.h"
 
 AFarboundCharacter::AFarboundCharacter(const FObjectInitializer& ObjectInitializer)
 	// 用 Lyra 的移动组件替换默认组件，AnimBP 里的 Cast 才能成功。
@@ -125,4 +126,46 @@ void AFarboundCharacter::Tick(float DeltaSeconds)
 			*GetNameSafe(AnimInstance ? AnimInstance->GetClass() : nullptr),
 			Speed, GroundDistance, GetCharacterMovement()->IsFalling() ? 1 : 0);
 	}
+
+	// 阶段 B：分别在静止和移动状态导出一次 AnimBP 变量，用于确定原生状态层要算什么。
+	const float CurrentSpeed = GetVelocity().Size2D();
+	if (!bDumpedIdle && LogFrameCounter >= 90 && CurrentSpeed < 1.0f)
+	{
+		DumpAnimProperties(TEXT("IDLE"));
+		bDumpedIdle = true;
+	}
+	if (!bDumpedMoving && CurrentSpeed > 1.0f)
+	{
+		DumpAnimProperties(TEXT("MOVE"));
+		bDumpedMoving = true;
+	}
+}
+
+void AFarboundCharacter::DumpAnimProperties(const TCHAR* Tag)
+{
+	UAnimInstance* AnimInstance = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr;
+	if (!AnimInstance)
+	{
+		return;
+	}
+
+	UClass* AnimClass = AnimInstance->GetClass();
+	UE_LOG(LogTemp, Log, TEXT("[AnimProbe] ==== %s dump begin (%s) ===="), Tag, *GetNameSafe(AnimClass));
+
+	int32 DumpedCount = 0;
+	for (TFieldIterator<FProperty> It(AnimClass); It; ++It)
+	{
+		FProperty* Prop = *It;
+		if (Prop->GetOwnerStruct() != AnimClass)
+		{
+			continue; // 只看 AnimBP 自己声明的变量，跳过 UAnimInstance 原生属性
+		}
+
+		FString Value;
+		Prop->ExportTextItem_Direct(Value, Prop->ContainerPtrToValuePtr<void>(AnimInstance), nullptr, AnimInstance, PPF_None);
+		UE_LOG(LogTemp, Log, TEXT("[AnimProbe] %s = %s"), *Prop->GetName(), *Value);
+		++DumpedCount;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("[AnimProbe] ==== %s dump end, %d props ===="), Tag, DumpedCount);
 }
