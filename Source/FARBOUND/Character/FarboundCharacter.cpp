@@ -6,10 +6,19 @@
 #include "Character/LyraCharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
+#include "Debug/SurfaceTestActor.h"
+#include "Footstep/FootstepAudioComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "HAL/IConsoleManager.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
 #include "Weapon/WeaponAnimComponent.h"
+
+static TAutoConsoleVariable<int32> CVarSpawnSurfaceTest(
+	TEXT("Farbound.SpawnSurfaceTest"),
+	0,
+	TEXT("1 = 在角色前方生成三块不同物理材质的测试地板，用于验证脚步表面差异。"),
+	ECVF_Default);
 
 AFarboundCharacter::AFarboundCharacter(const FObjectInitializer& ObjectInitializer)
 	// 用 Lyra 的移动组件替换默认组件，AnimBP 里的 Cast 才能成功。
@@ -46,6 +55,7 @@ AFarboundCharacter::AFarboundCharacter(const FObjectInitializer& ObjectInitializ
 	}
 
 	WeaponAnimComponent = CreateDefaultSubobject<UWeaponAnimComponent>(TEXT("WeaponAnimComponent"));
+	FootstepAudioComponent = CreateDefaultSubobject<UFootstepAudioComponent>(TEXT("FootstepAudioComponent"));
 
 	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
 	GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
@@ -63,6 +73,18 @@ void AFarboundCharacter::BeginPlay()
 	if (AnimInstance)
 	{
 		UE_LOG(LogTemp, Log, TEXT("[Farbound] 动画层由 WeaponAnimComponent 负责链接"));
+	}
+
+	if (CVarSpawnSurfaceTest.GetValueOnGameThread() > 0 && !bSurfaceTestSpawned && GetWorld())
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		const FVector SpawnLocation = GetActorLocation() + GetActorForwardVector() * 200.0f + FVector(0.0f, 0.0f, -96.0f);
+		if (ASurfaceTestActor* TestActor = GetWorld()->SpawnActor<ASurfaceTestActor>(ASurfaceTestActor::StaticClass(), SpawnLocation, GetActorRotation(), SpawnParams))
+		{
+			bSurfaceTestSpawned = true;
+			UE_LOG(LogTemp, Log, TEXT("[Farbound] 已生成表面测试地板：%s"), *TestActor->GetName());
+		}
 	}
 
 	if (const ULyraCharacterMovementComponent* LyraMove = Cast<ULyraCharacterMovementComponent>(GetCharacterMovement()))
@@ -132,6 +154,19 @@ void AFarboundCharacter::MoveRight(float Value)
 void AFarboundCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
+	// CVar 可能在 BeginPlay 之后才由 -ExecCmds 设置，这里持续检查直到生成一次。
+	if (!bSurfaceTestSpawned && CVarSpawnSurfaceTest.GetValueOnGameThread() > 0 && GetWorld())
+	{
+		FActorSpawnParameters SpawnParams;
+		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		const FVector SpawnLocation = GetActorLocation() + GetActorForwardVector() * 200.0f + FVector(0.0f, 0.0f, -96.0f);
+		if (ASurfaceTestActor* TestActor = GetWorld()->SpawnActor<ASurfaceTestActor>(ASurfaceTestActor::StaticClass(), SpawnLocation, GetActorRotation(), SpawnParams))
+		{
+			bSurfaceTestSpawned = true;
+			UE_LOG(LogTemp, Log, TEXT("[Farbound] 已生成表面测试地板：%s"), *TestActor->GetName());
+		}
+	}
 
 	// 每 60 帧打一次状态，验证动画层拿到的数据在变化。
 	if (++LogFrameCounter % 60 == 0)

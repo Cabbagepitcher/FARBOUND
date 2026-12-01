@@ -10,6 +10,7 @@
 class UCameraComponent;
 class USpringArmComponent;
 class UWeaponAnimComponent;
+class UFootstepAudioComponent;
 
 UCLASS()
 class FARBOUND_API AFarboundCharacter : public ACharacter
@@ -47,10 +48,15 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TObjectPtr<UWeaponAnimComponent> WeaponAnimComponent;
 
+	// 脚步音效：由 C++ 脚步 Notify 驱动。
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Footstep")
+	TObjectPtr<UFootstepAudioComponent> FootstepAudioComponent;
+
 private:
 
 	// 诊断日志计数，用于确认 AnimBP 与移动状态在运行时真的在更新。
 	int32 LogFrameCounter = 0;
 	bool bDumpedIdle = false;
 	bool bDumpedMoving = false;
+	bool bSurfaceTestSpawned = false;
 };
