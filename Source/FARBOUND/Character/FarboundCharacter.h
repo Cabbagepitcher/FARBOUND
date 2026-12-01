@@ -35,6 +35,9 @@ protected:
 	void OnWeapon3();
 	void OnWeapon4();
 
+	void OnJumpPressed();
+	void OnJumpReleased();
+
 	// 阶段 B 对拍用：把 AnimBP 自己声明的变量按帧导出来。
 	void DumpAnimProperties(const TCHAR* Tag);
 

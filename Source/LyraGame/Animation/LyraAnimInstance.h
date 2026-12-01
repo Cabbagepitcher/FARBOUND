@@ -83,6 +83,7 @@ protected:
 
 	bool WriteBlueprintVector(const FName& PropertyName, const FVector& Value);
 	bool WriteBlueprintFloat(const FName& PropertyName, float Value);
+	bool WriteBlueprintBool(const FName& PropertyName, bool bValue);
 
 protected:
 
@@ -109,4 +110,7 @@ protected:
 	// 因此读到的 BP 值其实是上一帧的；对拍统一拿上一帧的原生状态来比。
 	bool bHasPrevNativeState = false;
 	FNativeAnimState PrevNativeState;
+
+	// 接管 UpdateCharacterStateData 用的边沿检测状态
+	bool bWasCrouchingLastUpdate = false;
 };

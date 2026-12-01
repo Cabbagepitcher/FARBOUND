@@ -111,6 +111,20 @@ void AFarboundCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	PlayerInputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AFarboundCharacter::OnWeapon2);
 	PlayerInputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AFarboundCharacter::OnWeapon3);
 	PlayerInputComponent->BindKey(EKeys::Four, IE_Pressed, this, &AFarboundCharacter::OnWeapon4);
+
+	// 跳跃
+	PlayerInputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &AFarboundCharacter::OnJumpPressed);
+	PlayerInputComponent->BindKey(EKeys::SpaceBar, IE_Released, this, &AFarboundCharacter::OnJumpReleased);
+}
+
+void AFarboundCharacter::OnJumpPressed()
+{
+	Jump();
+}
+
+void AFarboundCharacter::OnJumpReleased()
+{
+	StopJumping();
 }
 
 void AFarboundCharacter::OnWeapon1()

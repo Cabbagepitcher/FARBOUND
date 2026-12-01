@@ -349,11 +349,33 @@ bool ULyraAnimInstance::WriteBlueprintFloat(const FName& PropertyName, float Val
 	return false;
 }
 
+bool ULyraAnimInstance::WriteBlueprintBool(const FName& PropertyName, bool bValue)
+{
+	if (FBoolProperty* BoolProp = FindFProperty<FBoolProperty>(GetClass(), PropertyName))
+	{
+		BoolProp->SetPropertyValue_InContainer(this, bValue);
+		return true;
+	}
+	return false;
+}
+
 void ULyraAnimInstance::MirrorNativeStateToBlueprint()
 {
-	// 目前接管的是 UpdateLocationData / UpdateAimingData 两个 BP 函数写出的变量。
+	// 已接管的 BP 函数：UpdateLocationData、UpdateAimingData、UpdateCharacterStateData
 	WriteBlueprintVector(TEXT("WorldLocation"), NativeState.WorldLocation);
 	WriteBlueprintFloat(TEXT("DisplacementSinceLastUpdate"), NativeState.DisplacementSinceLastUpdate);
 	WriteBlueprintFloat(TEXT("DisplacementSpeed"), NativeState.DisplacementSpeed);
 	WriteBlueprintFloat(TEXT("AimPitch"), NativeState.AimPitch);
+
+	// 角色状态：蹲伏/落地/下落/跳跃
+	WriteBlueprintBool(TEXT("IsCrouching"), NativeState.bIsCrouching);
+	WriteBlueprintBool(TEXT("CrouchStateChange"), NativeState.bIsCrouching != bWasCrouchingLastUpdate);
+	WriteBlueprintBool(TEXT("WasCrouchingLastUpdate"), bWasCrouchingLastUpdate);
+	WriteBlueprintBool(TEXT("IsOnGround"), NativeState.bIsOnGround);
+	WriteBlueprintBool(TEXT("IsFalling"), NativeState.bIsFalling);
+	WriteBlueprintBool(TEXT("IsJumping"), NativeState.bIsJumping);
+	WriteBlueprintBool(TEXT("ADSStateChanged"), false);
+	WriteBlueprintBool(TEXT("WasADSLastUpdate"), false);
+
+	bWasCrouchingLastUpdate = NativeState.bIsCrouching;
 }
