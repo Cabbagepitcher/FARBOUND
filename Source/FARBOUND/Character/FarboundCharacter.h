@@ -1,0 +1,45 @@
+// FARBOUND 主角色：使用 Lyra 的移动组件与迁移过来的 AnimBP。
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+
+#include "FarboundCharacter.generated.h"
+
+class UCameraComponent;
+class USpringArmComponent;
+
+UCLASS()
+class FARBOUND_API AFarboundCharacter : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+
+	AFarboundCharacter(const FObjectInitializer& ObjectInitializer);
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+protected:
+
+	void MoveForward(float Value);
+	void MoveRight(float Value);
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	TObjectPtr<USpringArmComponent> CameraBoom;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Camera")
+	TObjectPtr<UCameraComponent> FollowCamera;
+
+	// 默认动画层（Lyra 的姿态来自 Linked Anim Layer，不链层就是 T-Pose）。
+	UPROPERTY(EditDefaultsOnly, Category = "Animation")
+	TSubclassOf<UAnimInstance> DefaultAnimLayerClass;
+
+private:
+
+	// 诊断日志计数，用于确认 AnimBP 与移动状态在运行时真的在更新。
+	int32 LogFrameCounter = 0;
+};
