@@ -28,9 +28,15 @@ AFarboundCharacter::AFarboundCharacter(const FObjectInitializer& ObjectInitializ
 
 	GetCapsuleComponent()->InitCapsuleSize(42.0f, 96.0f);
 
+	// 与 Lyra 原版一致：朝向跟随控制器 Yaw，不跟随移动方向。
+	// Pitch 必须为 false —— ControlRotation.Pitch 是 0~360 回绕值，直接作用到身体会导致角色向上翻；
+	// 俯仰由动画层的 AimPitch 负责。
 	bUseControllerRotationPitch = false;
-	bUseControllerRotationYaw = false;
+	bUseControllerRotationYaw = true;
 	bUseControllerRotationRoll = false;
+
+	GetCharacterMovement()->bOrientRotationToMovement = false;
+	GetCharacterMovement()->RotationRate = FRotator(0.0f, 720.0f, 0.0f);
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);

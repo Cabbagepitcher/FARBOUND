@@ -184,7 +184,10 @@ void ULyraAnimInstance::UpdateNativeAnimState(float DeltaSeconds)
 	if (const APawn* OwnerPawn = Cast<APawn>(OwningActor))
 	{
 		const FRotator ControlRotation = OwnerPawn->GetControlRotation();
-		NativeState.AimPitch = ControlRotation.Pitch;
+
+		// ControlRotation 的 Pitch 走的是 ClampAxis（0~360），必须归一化到 -180~180，
+		// 否则鼠标一动就会出现 329 这样的值，动画层会把角色头向上翻。
+		NativeState.AimPitch = FMath::Clamp(FRotator::NormalizeAxis(ControlRotation.Pitch), -89.9f, 89.9f);
 		NativeState.AimYaw = FRotator::NormalizeAxis(ControlRotation.Yaw - NewRotation.Yaw);
 	}
 
