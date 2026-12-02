@@ -15,10 +15,17 @@ public class FarboundEditor : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"InputCore",
 			"UnrealEd",
+			"FARBOUND",
+			"LyraGame",
 			"BlueprintGraph",
 			"Kismet",
 			"EditorScriptingUtilities",
+			"EnhancedInput",
+			"InputEditor",
+			"AssetTools",
+			"AssetRegistry",
 			"Json",
 			"JsonUtilities"
 		});

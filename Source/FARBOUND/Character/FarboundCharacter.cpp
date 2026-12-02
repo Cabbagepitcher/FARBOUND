@@ -7,9 +7,16 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
 #include "Debug/SurfaceTestActor.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Engine/LocalPlayer.h"
 #include "Footstep/FootstepAudioComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "HAL/IConsoleManager.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
+#include "InputMappingContext.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
 #include "Weapon/WeaponAnimComponent.h"
@@ -103,24 +110,72 @@ void AFarboundCharacter::BeginPlay()
 	}
 }
 
+void AFarboundCharacter::PawnClientRestart()
+{
+	Super::PawnClientRestart();
+
+	if (const APlayerController* PC = Cast<APlayerController>(GetController()))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+		{
+			Subsystem->ClearAllMappings();
+			if (DefaultMappingContext)
+			{
+				Subsystem->AddMappingContext(DefaultMappingContext, 0);
+			}
+		}
+	}
+}
+
 void AFarboundCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-	PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &AFarboundCharacter::MoveForward);
-	PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AFarboundCharacter::MoveRight);
-	PlayerInputComponent->BindAxis(TEXT("Turn"), this, &AFarboundCharacter::AddControllerYawInput);
-	PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AFarboundCharacter::AddControllerPitchInput);
+	UEnhancedInputComponent* EnhancedInput = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
 
-	// 1/2/3/4 切换武器层
-	PlayerInputComponent->BindKey(EKeys::One, IE_Pressed, this, &AFarboundCharacter::OnWeapon1);
-	PlayerInputComponent->BindKey(EKeys::Two, IE_Pressed, this, &AFarboundCharacter::OnWeapon2);
-	PlayerInputComponent->BindKey(EKeys::Three, IE_Pressed, this, &AFarboundCharacter::OnWeapon3);
-	PlayerInputComponent->BindKey(EKeys::Four, IE_Pressed, this, &AFarboundCharacter::OnWeapon4);
+	if (MoveAction)
+	{
+		EnhancedInput->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AFarboundCharacter::HandleMove);
+	}
+	if (LookAction)
+	{
+		EnhancedInput->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFarboundCharacter::HandleLook);
+	}
+	if (JumpAction)
+	{
+		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Started, this, &AFarboundCharacter::OnJumpPressed);
+		EnhancedInput->BindAction(JumpAction, ETriggerEvent::Completed, this, &AFarboundCharacter::OnJumpReleased);
+	}
+	if (Weapon1Action)
+	{
+		EnhancedInput->BindAction(Weapon1Action, ETriggerEvent::Started, this, &AFarboundCharacter::OnWeapon1);
+	}
+	if (Weapon2Action)
+	{
+		EnhancedInput->BindAction(Weapon2Action, ETriggerEvent::Started, this, &AFarboundCharacter::OnWeapon2);
+	}
+	if (Weapon3Action)
+	{
+		EnhancedInput->BindAction(Weapon3Action, ETriggerEvent::Started, this, &AFarboundCharacter::OnWeapon3);
+	}
+	if (Weapon4Action)
+	{
+		EnhancedInput->BindAction(Weapon4Action, ETriggerEvent::Started, this, &AFarboundCharacter::OnWeapon4);
+	}
+}
 
-	// 跳跃
-	PlayerInputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &AFarboundCharacter::OnJumpPressed);
-	PlayerInputComponent->BindKey(EKeys::SpaceBar, IE_Released, this, &AFarboundCharacter::OnJumpReleased);
+void AFarboundCharacter::HandleMove(const FInputActionValue& Value)
+{
+	const FVector2D Axis = Value.Get<FVector2D>();
+	MoveForward(Axis.Y);
+	MoveRight(Axis.X);
+}
+
+void AFarboundCharacter::HandleLook(const FInputActionValue& Value)
+{
+	const FVector2D Axis = Value.Get<FVector2D>();
+	AddControllerYawInput(Axis.X);
+	AddControllerPitchInput(Axis.Y);
 }
 
 void AFarboundCharacter::OnJumpPressed()

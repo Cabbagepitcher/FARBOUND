@@ -11,6 +11,9 @@ class UCameraComponent;
 class USpringArmComponent;
 class UWeaponAnimComponent;
 class UFootstepAudioComponent;
+class UInputAction;
+class UInputMappingContext;
+struct FInputActionValue;
 
 UCLASS()
 class FARBOUND_API AFarboundCharacter : public ACharacter
@@ -24,8 +27,12 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+	virtual void PawnClientRestart() override;
 
 protected:
+
+	void HandleMove(const FInputActionValue& Value);
+	void HandleLook(const FInputActionValue& Value);
 
 	void MoveForward(float Value);
 	void MoveRight(float Value);
@@ -54,6 +61,31 @@ protected:
 	// 脚步音效：由 C++ 脚步 Notify 驱动。
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Footstep")
 	TObjectPtr<UFootstepAudioComponent> FootstepAudioComponent;
+
+	// ===== Enhanced Input（具体 IA / IMC 资产在蓝图里赋初值） =====
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputMappingContext> DefaultMappingContext;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> MoveAction;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> LookAction;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> JumpAction;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> Weapon1Action;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> Weapon2Action;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> Weapon3Action;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> Weapon4Action;
 
 private:
 

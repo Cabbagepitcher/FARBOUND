@@ -69,6 +69,48 @@ UE 5.8 C++ 工程，目标是把 **Lyra Starter Game 的动画系统**迁移过�
 - 表面选择：`Surface.*` Tag → 材质名关键字 → 默认集合
 - 玻璃材质实测切换到 `Lyra_Plyr_Foot_Glass_*` 样本
 
+## 内容目录约定
+
+```
+Content/
+  FARBOUND/
+    Characters/   BP_FarboundCharacter            # 角色蓝图（输入资产在这里赋初值）
+    Player/       BP_FarboundPlayerController
+                  BP_FarboundPlayerState
+    Game/         BP_FarboundGameMode
+                  BP_FarboundGameState
+    Input/        IA_Move / IA_Look / IA_Jump / IA_Weapon1~4
+                  IMC_Default                     # 默认输入映射
+  Characters/
+    Heroes/       Lyra 迁移过来的动画资产（Mannequin、武器、脚步等）
+    Mannequins/   官方第三人称模板的骨骼网格（只保留 Meshes）
+```
+
+关卡 `M_Test` 的 `WorldSettings.DefaultGameMode` 指向 `BP_FarboundGameMode`。
+
+## 输入
+
+Enhanced Input，资产全部在 `Content/FARBOUND/Input`：
+
+| IA | 键位 | 说明 |
+|---|---|---|
+| `IA_Move` | WASD | Axis2D，W/S 经 Swizzle 到 Y，S 取反，A 取反 |
+| `IA_Look` | MouseXY | Axis2D，Y 取反 |
+| `IA_Jump` | Space | Bool |
+| `IA_Weapon1~4` | 1/2/3/4 | Bool，切 Rifle/Pistol/Shotgun/Unarmed |
+
+C++ 角色用 `DefaultMappingContext` + 各 `UInputAction*`（`EditDefaultsOnly`）暴露给蓝图赋初值，不在 C++ 里硬编码资产路径。
+
+## 工程初始化工具
+
+```powershell
+# 清理第三方模板资产（保留 Characters/Mannequins/Meshes）
+UnrealEditor-Cmd.exe <uproject> -run=FarboundSetupCommandlet -action=cleanup
+
+# 创建 FARBOUND 目录结构与蓝图/输入资产并完成默认赋值
+UnrealEditor-Cmd.exe <uproject> -run=FarboundSetupCommandlet -action=create
+```
+
 ## 编辑器工具
 
 ```powershell
