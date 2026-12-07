@@ -6,6 +6,7 @@
 #include "Character/LyraCharacterMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
+#include "ContextualAnimSceneActorComponent.h"
 #include "Debug/SurfaceTestActor.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -17,6 +18,8 @@
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
+#include "Interaction/InteractionComponent.h"
+#include "MotionWarpingComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "UObject/UnrealType.h"
 #include "Weapon/WeaponAnimComponent.h"
@@ -69,6 +72,9 @@ AFarboundCharacter::AFarboundCharacter(const FObjectInitializer& ObjectInitializ
 
 	WeaponAnimComponent = CreateDefaultSubobject<UWeaponAnimComponent>(TEXT("WeaponAnimComponent"));
 	FootstepAudioComponent = CreateDefaultSubobject<UFootstepAudioComponent>(TEXT("FootstepAudioComponent"));
+	InteractionComponent = CreateDefaultSubobject<UInteractionComponent>(TEXT("InteractionComponent"));
+	MotionWarpingComponent = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("MotionWarpingComponent"));
+	ContextualAnimComponent = CreateDefaultSubobject<UContextualAnimSceneActorComponent>(TEXT("ContextualAnimComponent"));
 
 	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
 	GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
@@ -162,11 +168,23 @@ void AFarboundCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	{
 		EnhancedInput->BindAction(Weapon4Action, ETriggerEvent::Started, this, &AFarboundCharacter::OnWeapon4);
 	}
+	if (InteractAction)
+	{
+		EnhancedInput->BindAction(InteractAction, ETriggerEvent::Started, this, &AFarboundCharacter::OnInteractPressed);
+	}
 }
 
 void AFarboundCharacter::HandleMove(const FInputActionValue& Value)
 {
 	const FVector2D Axis = Value.Get<FVector2D>();
+	if (InteractionComponent)
+	{
+		InteractionComponent->NotifyPlayerMovementInput(Axis);
+		if (InteractionComponent->GetInteractionState() == EFarboundInteractionState::Playing)
+		{
+			return;
+		}
+	}
 	MoveForward(Axis.Y);
 	MoveRight(Axis.X);
 }
@@ -180,6 +198,14 @@ void AFarboundCharacter::HandleLook(const FInputActionValue& Value)
 
 void AFarboundCharacter::OnJumpPressed()
 {
+	if (InteractionComponent)
+	{
+		InteractionComponent->NotifyPlayerJumpInput();
+		if (InteractionComponent->GetInteractionState() == EFarboundInteractionState::Playing)
+		{
+			return;
+		}
+	}
 	Jump();
 }
 
@@ -206,6 +232,14 @@ void AFarboundCharacter::OnWeapon3()
 void AFarboundCharacter::OnWeapon4()
 {
 	WeaponAnimComponent->EquipWeapon(EWeaponAnimType::Unarmed);
+}
+
+void AFarboundCharacter::OnInteractPressed()
+{
+	if (InteractionComponent)
+	{
+		InteractionComponent->TryInteract();
+	}
 }
 
 void AFarboundCharacter::MoveForward(float Value)

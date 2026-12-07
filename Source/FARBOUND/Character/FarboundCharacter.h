@@ -11,6 +11,9 @@ class UCameraComponent;
 class USpringArmComponent;
 class UWeaponAnimComponent;
 class UFootstepAudioComponent;
+class UInteractionComponent;
+class UMotionWarpingComponent;
+class UContextualAnimSceneActorComponent;
 class UInputAction;
 class UInputMappingContext;
 struct FInputActionValue;
@@ -45,6 +48,8 @@ protected:
 	void OnJumpPressed();
 	void OnJumpReleased();
 
+	void OnInteractPressed();
+
 	// 阶段 B 对拍用：把 AnimBP 自己声明的变量按帧导出来。
 	void DumpAnimProperties(const TCHAR* Tag);
 
@@ -61,6 +66,16 @@ protected:
 	// 脚步音效：由 C++ 脚步 Notify 驱动。
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Footstep")
 	TObjectPtr<UFootstepAudioComponent> FootstepAudioComponent;
+
+	// 交互、动作扭曲与动画上下文组件。
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Interaction")
+	TObjectPtr<UInteractionComponent> InteractionComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Interaction")
+	TObjectPtr<UMotionWarpingComponent> MotionWarpingComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Interaction")
+	TObjectPtr<UContextualAnimSceneActorComponent> ContextualAnimComponent;
 
 	// ===== Enhanced Input（具体 IA / IMC 资产在蓝图里赋初值） =====
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
@@ -86,6 +101,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> Weapon4Action;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> InteractAction;
 
 private:
 

@@ -11,7 +11,21 @@ public class FARBOUND : ModuleRules
 		// 扁平目录结构，把模块根目录加入包含路径（"Character/FarboundCharacter.h" 才可解析）。
 		PublicIncludePaths.Add(ModuleDirectory);
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "LyraGame", "GameplayTags", "PhysicsCore" });
+		PublicDependencyModuleNames.AddRange(new string[]
+		{
+			"Core",
+			"CoreUObject",
+			"Engine",
+			"InputCore",
+			"EnhancedInput",
+			"LyraGame",
+			"GameplayTags",
+			"PhysicsCore",
+			"SmartObjectsModule",
+			"MotionWarping",
+			"ContextualAnimation",
+			"NavigationSystem"
+		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

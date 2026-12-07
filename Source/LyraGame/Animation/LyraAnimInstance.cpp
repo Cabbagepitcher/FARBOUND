@@ -57,10 +57,27 @@ EDataValidationResult ULyraAnimInstance::IsDataValid(FDataValidationContext& Con
 }
 #endif // WITH_EDITOR
 
+void ULyraAnimInstance::SetInteractRightHandIK(bool bInEnabled, const FVector& InWorldLocation, const FVector& InJointTargetWorldLocation, float InAlpha)
+{
+	bInteractRightHandIKEnabled = bInEnabled;
+	InteractRightHandIKLocation = InWorldLocation;
+	InteractRightHandJointTargetLocation = InJointTargetWorldLocation;
+	InteractRightHandIKAlpha = FMath::Clamp(InAlpha, 0.0f, 1.0f);
+}
+
+void ULyraAnimInstance::ClearInteractRightHandIK()
+{
+	bInteractRightHandIKEnabled = false;
+	InteractRightHandIKAlpha = 0.0f;
+	InteractRightHandIKLocation = FVector::ZeroVector;
+	InteractRightHandJointTargetLocation = FVector::ZeroVector;
+}
+
 void ULyraAnimInstance::NativeInitializeAnimation()
 {
 	Super::NativeInitializeAnimation();
 
+	ClearInteractRightHandIK();
 	bHasLastTransform = false;
 	NativeState = FNativeAnimState();
 

@@ -58,6 +58,12 @@ public:
 
 	const FNativeAnimState& GetNativeAnimState() const { return NativeState; }
 
+	UFUNCTION(BlueprintCallable, Category = "Interaction|IK")
+	void SetInteractRightHandIK(bool bInEnabled, const FVector& InWorldLocation, const FVector& InJointTargetWorldLocation, float InAlpha);
+
+	UFUNCTION(BlueprintCallable, Category = "Interaction|IK")
+	void ClearInteractRightHandIK();
+
 protected:
 
 #if WITH_EDITOR
@@ -94,6 +100,18 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, Category = "Character State Data")
 	float GroundDistance = -1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Interaction|IK")
+	bool bInteractRightHandIKEnabled = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Interaction|IK")
+	float InteractRightHandIKAlpha = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Interaction|IK")
+	FVector InteractRightHandIKLocation = FVector::ZeroVector;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Interaction|IK")
+	FVector InteractRightHandJointTargetLocation = FVector::ZeroVector;
 
 	//~ 原生状态层数据
 	FNativeAnimState NativeState;

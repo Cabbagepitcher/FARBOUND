@@ -27,7 +27,12 @@ public class FarboundEditor : ModuleRules
 			"AssetTools",
 			"AssetRegistry",
 			"Json",
-			"JsonUtilities"
+			"JsonUtilities",
+			"AnimGraph",
+			"AnimGraphRuntime",
+			"SmartObjectsModule",
+			"MotionWarping",
+			"ContextualAnimation"
 		});
 	}
 }
